@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documento final · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-rol="solicitante" data-activo="tramites" data-ruta="Trámites / Mis trámites / Documento final">
+<div class="app">
+  <aside class="sidebar" id="menu"></aside>
+  <div class="main">
+    <header class="topbar" id="barra"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>Trámite concluido</h1>
+          <p id="subtitulo"></p>
+        </div>
+        <span class="badge ok" style="font-size:.9rem;padding:.3rem .9rem">Concluido</span>
+      </div>
+
+      <div class="cols">
+        <section class="visor"><div class="visor-bar"><strong id="nombre"></strong><span class="visor-paginas" id="paginas"></span></div><div id="pdf"></div></section>
+
+        <aside>
+          <section class="card">
+            <h3 style="margin-bottom:.8rem">Descargar</h3>
+            <button class="btn btn-primary btn-block" type="button" id="descargar">Descargar documento firmado</button>
+            <div class="hint" id="info"></div>
+          </section>
+
+          <section class="card" id="acciones-doc">
+            <h3 style="margin-bottom:.4rem">Documento firmado</h3>
+            <p class="small muted">Un documento ya firmado no se puede modificar. Puede comprobar su integridad o generar una copia aparte.</p>
+            <div class="stack">
+              <button class="btn btn-primary btn-block" type="button" id="btn-verificar">Verificar documento</button>
+              <label class="btn btn-secondary btn-block" for="otro">Verificar un archivo que tengo</label><input id="otro" type="file" accept=".pdf" class="hidden">
+              <button class="btn btn-secondary btn-block" type="button" id="btn-copia" data-abrir="modal-copia">Generar copia derivada</button>
+            </div>
+            <div id="resultado" class="alert ok hidden" style="margin-top:.9rem" role="status"></div>
+          </section>
+
+          <section class="card">
+            <h3 style="margin-bottom:.8rem">Firmas registradas</h3>
+            <div class="mail-resumen" style="margin:0" id="firmas"></div>
+          </section>
+
+          <section class="card"><h3 style="margin-bottom:.8rem">Copias derivadas</h3><div id="copias" class="stack small muted">Ninguna</div></section>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+</div>
+<div class="overlay" id="modal-copia"><div class="modal"><h2>Generar copia derivada</h2>
+  <p class="muted">El original firmado no se modifica. La copia llevará otro nombre y un aviso en cada página.</p>
+  <div class="field"><label for="operacion">Ajuste</label><select class="input" id="operacion"><option value="comprimir">Comprimir</option><option value="anexar">Anexar un documento</option><option value="proteger">Proteger con contraseña</option><option value="copia">Solo copia</option></select></div>
+  <div class="field" data-op="comprimir"><label for="nivel">Nivel</label><select class="input" id="nivel"><option value="media">Media</option><option value="baja">Baja</option><option value="alta">Alta</option></select></div>
+  <div class="field hidden" data-op="anexar"><label for="anexo">Archivo a anexar (PDF, JPG o PNG)</label><input class="input" id="anexo" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
+  <div class="field hidden" data-op="proteger"><label for="clave">Contraseña</label><input class="input" id="clave" type="password" autocomplete="new-password"></div>
+  <div class="acciones"><button class="btn btn-ghost" type="button" data-cerrar="modal-copia">Cancelar</button><button class="btn btn-primary" type="button" id="generar">Generar copia</button></div></div></div>
+<script src="js/app.js"></script>
+<script src="js/paginas/09.js"></script>
+</body>
+</html>

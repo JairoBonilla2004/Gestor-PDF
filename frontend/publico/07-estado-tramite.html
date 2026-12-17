@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estado del trámite · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-rol="solicitante" data-activo="tramites" data-ruta="Trámites / Mis trámites / Estado del trámite">
+<div class="app">
+  <aside class="sidebar" id="menu"></aside>
+  <div class="main">
+    <header class="topbar" id="barra"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 id="titulo">Trámite</h1>
+          <p id="sub"></p>
+        </div>
+        <span class="badge curso" id="etiqueta" style="font-size:.9rem;padding:.3rem .9rem"></span>
+      </div>
+
+      
+
+      <div id="alerta"></div>
+
+      <div class="cols">
+        <section class="card">
+          <div class="card-title"><h2>Línea de firmas</h2><span class="small muted" id="progreso"></span></div>
+          <ol class="timeline" id="linea"></ol>
+        </section>
+
+        <aside>
+          <section class="card">
+            <h3 style="margin-bottom:.8rem">Detalle del trámite</h3>
+            <div class="mail-resumen" style="margin:0" id="detalle"></div>
+            <div class="stack" style="margin-top:1rem">
+              <a class="btn btn-secondary btn-block hidden" href="#" id="btn-final">Ir al documento final</a>
+              <button class="btn btn-primary btn-block hidden" type="button" id="btn-reenviar">Reenviar convocatoria con enlace nuevo</button>
+              <button class="btn btn-danger btn-block hidden" type="button" id="btn-cancelar">Cancelar trámite</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <section class="card"><div class="card-title"><h2>Bitácora</h2></div><div style="overflow-x:auto"><table class="tabla"><thead><tr><th>Fecha</th><th>Evento</th><th>Usuario</th><th>Detalle</th></tr></thead><tbody id="bitacora"></tbody></table></div></section>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/paginas/07.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuevo trámite · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <style>
+    .tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .tipo-op { position: relative; display: block; cursor: pointer; }
+    .tipo-op input { position: absolute; opacity: 0; }
+    .tipo-op .caja { display: block; height: 100%; padding: 1rem 1.1rem; background: #fff; border: 2px solid var(--line); border-radius: 10px; transition: border-color .15s, background .15s; }
+    .tipo-op:hover .caja { border-color: var(--c-300); }
+    .tipo-op input:checked + .caja { border-color: var(--c-600); background: var(--c-50); }
+    .tipo-op input:focus-visible + .caja { outline: 2px solid var(--c-400); outline-offset: 2px; }
+    .tipo-op strong { display: flex; align-items: center; gap: .5rem; color: var(--c-800); margin-bottom: .25rem; }
+    .tipo-op .marca { width: 18px; height: 18px; border: 2px solid #9bb8b7; border-radius: 50%; flex: none; }
+    .tipo-op input:checked + .caja .marca { border-color: var(--c-600); background: radial-gradient(var(--c-600) 45%, #fff 50%); }
+    .tipo-op span.d { font-size: .88rem; color: var(--ink-soft); }
+    .tipos.invalido .caja { border-color: #d9908b; }
+    #bloque-firma { margin-top: 1.1rem; }
+    .error-msg { display: none; margin-top: .7rem; }
+    .error-msg.show { display: flex; }
+  </style>
+</head>
+<body data-rol="solicitante" data-activo="nuevo" data-ruta="Trámites / Nuevo trámite">
+<div class="app">
+  <aside class="sidebar" id="menu"></aside>
+  <div class="main">
+    <header class="topbar" id="barra"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>Nuevo trámite</h1>
+          <p>Cargue el documento, elija el tipo de firma y defina quiénes firman y en qué orden.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-title"><h2><span class="num">1</span>Documento</h2></div>
+        <label class="dropzone" for="doc"><svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span><strong>Seleccione su documento PDF</strong> o arrástrelo aquí</span></label>
+        <input id="doc" type="file" accept=".pdf,application/pdf" class="hidden">
+        <div id="doc-cargado" class="hidden" style="margin-top:.7rem"></div>
+        <div class="hint" id="limite">Solo archivos PDF de hasta 20 MB.</div>
+        <div class="field" style="margin-top:1rem"><label for="titulo">Nombre del trámite</label><input class="input" id="titulo" maxlength="150" placeholder="Contrato de prestación de servicios"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2><span class="num">2</span>¿Qué desea hacer con el documento?</h2></div>
+        <div class="seg" id="modo">
+          <label><input type="radio" name="modo" value="firma" checked><span>Solicitar firmas</span></label>
+          <label><input type="radio" name="modo" value="solo"><span>Solo operar el documento</span></label>
+        </div>
+        <div id="aviso-solo" class="alert info hidden" style="margin-top:1rem">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <span>No se iniciará un trámite de firma. Podrá unir, extraer páginas, comprimir o proteger el documento desde <a href="08-herramientas-pdf.html">Herramientas PDF</a>.</span>
+        </div>
+      </section>
+
+      <div id="bloque-firma">
+        <section class="card" id="bloque-tipo">
+          <div class="card-title"><h2><span class="num">3</span>Tipo de firma del trámite</h2><span class="small muted">Obligatorio</span></div>
+          <div class="tipos" id="tipos">
+            <label class="tipo-op">
+              <input type="radio" name="tipo" value="electrónica">
+              <span class="caja">
+                <strong><span class="marca"></span>Firma electrónica (.p12)</strong>
+                <span class="d">Cada firmante usa su certificado digital y su clave. Es la modalidad para los trámites oficiales.</span>
+              </span>
+            </label>
+            <label class="tipo-op">
+              <input type="radio" name="tipo" value="manuscrita">
+              <span class="caja">
+                <strong><span class="marca"></span>Firma manuscrita digitalizada</strong>
+                <span class="d">Cada firmante sube una foto de su firma y el sistema la limpia. Es la modalidad para los trámites internos.</span>
+                <span class="d" style="display:block;margin-top:.35rem">Es una imagen de la firma y no garantiza la autenticidad como la firma electrónica.</span>
+              </span>
+            </label>
+          </div>
+          <div class="hint">Todos los firmantes del trámite deben firmar con el mismo tipo: no se pueden combinar firmas electrónicas y manuscritas.</div>
+          <div class="alert bad error-msg" id="err-tipo" role="alert">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            <span>Elija el tipo de firma del trámite: firma electrónica o firma manuscrita. No se puede iniciar el trámite sin esta selección.</span>
+          </div>
+        </section>
+
+        <section class="card" id="bloque-firmantes">
+          <div class="card-title">
+            <h2><span class="num">4</span>Firmantes y orden de firma</h2>
+            <span class="small muted" id="contador"></span>
+          </div>
+
+          <ul class="signers" id="lista"></ul>
+
+          <div class="row between wrap" style="margin-top:1rem">
+            <button class="btn btn-secondary btn-sm" type="button" id="agregar"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar firmante</button>
+            <label class="check"><input type="checkbox" id="yo"> <span>Yo también firmo este documento</span></label>
+          </div>
+
+          <div class="alert info" style="margin-top:1.1rem">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Cada firmante recibirá un enlace de un solo uso que vence a las <span id="vigencia">48 horas</span>. Solo el firmante que tiene el turno recibe el aviso.</span>
+          </div>
+        </section>
+
+        <section class="card" id="bloque-preparar">
+          <div class="card-title"><h2><span class="num">5</span>Preparar el documento</h2><span class="small muted">Opcional</span></div>
+          <p class="small muted" style="margin-bottom:1rem">Complete el documento ahora: una vez iniciado el trámite ya no se podrá modificar.</p>
+
+          <div class="field">
+            <label>Copia de cédula y anexos</label>
+            <label class="dropzone" for="anexos" style="padding:1rem">
+              <span><strong>Adjuntar copia de cédula y anexos</strong> (PDF, JPG o PNG)</span>
+            </label>
+            <input id="anexos" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple class="hidden">
+            <div id="anexos-info" class="hint"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="check"><input type="checkbox" id="chk-comprimir"> <span><strong>Comprimir el documento</strong></span></label>
+              <select class="input" id="nivel" style="margin-top:.5rem" disabled>
+                <option value="media">Compresión media</option><option value="baja">Compresión baja</option><option value="alta">Compresión alta</option>
+              </select>
+            </div>
+            <div class="field"><strong>Proteger con contraseña</strong>
+              <div class="hint">Un PDF con contraseña no se puede enviar a firmar. Proteja documentos sin firma desde <a href="08-herramientas-pdf.html">Herramientas PDF</a>, o genere una copia derivada protegida cuando el trámite concluya.</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="check"><input type="checkbox" id="chk-extraer"> <span><strong>Extraer páginas</strong></span></label>
+              <input class="input" id="rango" type="text" placeholder="Ej.: 1-3, 5" style="margin-top:.5rem" disabled>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="alert bad hidden" id="error" role="alert" style="margin-top:1rem"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:1.3rem">
+        <a class="btn btn-ghost" href="05-mis-tramites.html">Cancelar</a>
+        <button class="btn btn-primary" type="button" id="iniciar">Revisar resumen</button>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="resumen">
+  <div class="modal" style="max-width:640px;max-height:92vh;overflow:auto">
+    <h2>Revise antes de iniciar</h2>
+    <p class="muted">Todavía puede volver y cambiar lo que necesite. Al iniciar, el documento y las condiciones quedan bloqueados.</p>
+    <div class="mail-resumen" id="r-datos" style="margin-top:1rem"></div>
+    <h3 style="margin:1rem 0 .4rem">Firmarán en este orden</h3>
+    <ol id="r-firmantes" style="margin:0;padding-left:1.3rem;overflow-wrap:anywhere"></ol>
+    <div class="alert bad hidden" id="error-resumen" role="alert" style="margin-top:1rem"></div>
+    <div class="acciones" style="flex-wrap:wrap">
+      <button class="btn btn-ghost" type="button" id="r-ver">Ver documento</button>
+      <button class="btn btn-secondary" type="button" data-cerrar="resumen">Volver y corregir</button>
+      <button class="btn btn-primary" type="button" id="confirmar">Confirmar e iniciar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="confirmacion">
+  <div class="modal">
+    <h2>Trámite iniciado</h2>
+    <p class="muted">Desde ahora el documento no se puede modificar. Todos los firmantes firmarán con <strong id="tipo-elegido">firma manuscrita digitalizada</strong>. Se envió el correo con el enlace de firma a <strong id="primero"></strong>.</p>
+    <div class="acciones">
+      <a class="btn btn-primary" id="ver-estado" href="05-mis-tramites.html">Ver estado del trámite</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/paginas/06.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis trámites · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-rol="solicitante" data-activo="tramites" data-ruta="Trámites / Mis trámites">
+<div class="app">
+  <aside class="sidebar" id="menu"></aside>
+  <div class="main">
+    <header class="topbar" id="barra"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>Mis trámites</h1>
+          <p>Siga el avance de los documentos que envió a firmar.</p>
+        </div>
+        <a class="btn btn-primary" href="06-nuevo-tramite.html"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuevo trámite</a>
+      </div>
+
+      <section class="stats">
+        <div class="stat"><div class="n" id="n-EN_CURSO">0</div><div class="t">En curso</div></div>
+        <div class="stat ok"><div class="n" id="n-CONCLUIDO">0</div><div class="t">Concluidos</div></div>
+        <div class="stat bad"><div class="n" id="n-RECHAZADO">0</div><div class="t">Rechazados</div></div>
+        <div class="stat warn"><div class="n" id="n-VENCIDO">0</div><div class="t">Vencidos</div></div>
+      </section>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Trámites recientes</h2>
+          <div class="row">
+            <input class="input" style="width:230px" type="search" id="buscar" aria-label="Buscar documento" placeholder="Buscar documento">
+            <select class="input" id="filtro" aria-label="Estado" style="width:150px"><option value="">Todos</option><option value="BORRADOR">Borradores</option><option value="EN_CURSO">En curso</option><option value="CONCLUIDO">Concluidos</option><option value="RECHAZADO">Rechazados</option><option value="VENCIDO">Vencidos</option><option value="CANCELADO">Cancelados</option></select>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto"><table class="tabla">
+          <thead>
+            <tr><th>Documento</th><th>Firmantes</th><th>Avance</th><th>Estado</th><th>Última actividad</th><th></th></tr>
+          </thead>
+          <tbody id="filas"></tbody>
+        </table></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="js/app.js"></script>
+<script src="js/paginas/05.js"></script>
+</body>
+</html>
