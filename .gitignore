@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+.env
+secrets/
+certificados-prueba/
+kong/kong.yml
+respaldos/*
+!respaldos/.gitkeep
+pruebas/respaldos/
+/almacen/
