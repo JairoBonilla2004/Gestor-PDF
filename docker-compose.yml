@@ -1,0 +1,143 @@
+name: integrasign
+
+x-jwt: &jwt-publica
+  - ./secrets/jwt-publica.pem:/run/secretos/jwt-publica.pem:ro
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./database/01-bases.sh:/docker-entrypoint-initdb.d/01-bases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -h 127.0.0.1 -d documentos_db -c 'select 1' >/dev/null"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:8025:8025"]
+
+  auth-service:
+    build: ./services/auth-service
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      DB_USER: auth
+      DB_PASSWORD: ${DB_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
+      OTP_PEPPER: ${OTP_PEPPER}
+      ADMIN_CORREO: ${ADMIN_CORREO}
+      ADMIN_CLAVE_INICIAL: ${ADMIN_CLAVE_INICIAL}
+      ADMIN_CERT_SHA256: ${ADMIN_CERT_SHA256}
+    volumes:
+      - ./secrets/jwt-privada.pem:/run/secretos/jwt-privada.pem:ro
+      - ./secrets/jwt-publica.pem:/run/secretos/jwt-publica.pem:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  tramites-service:
+    build: ./services/tramites-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://tramites:${DB_PASSWORD}@postgres:5432/tramites_db
+      DOCUMENTOS_URL: http://documentos-service:3002
+      CLAVE_INTERNA: ${CLAVE_INTERNA}
+      ENLACE_SECRETO: ${ENLACE_SECRETO}
+      PUBLIC_URL: ${PUBLIC_URL}
+      MODO_DEMO: ${MODO_DEMO}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
+    volumes: *jwt-publica
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  documentos-service:
+    build: ./services/documentos-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://documentos:${DB_PASSWORD}@postgres:5432/documentos_db
+      TRAMITES_URL: http://tramites-service:3001
+      CLAVE_INTERNA: ${CLAVE_INTERNA}
+      STORAGE_DRIVER: ${STORAGE_DRIVER}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
+      SUPABASE_BUCKET: ${SUPABASE_BUCKET}
+    volumes:
+      - ./secrets/jwt-publica.pem:/run/secretos/jwt-publica.pem:ro
+      - almacen:/almacen
+    # Los temporales de las herramientas PDF viven en memoria, nunca en disco
+    tmpfs: ["/tmp"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+
+  # Respaldo diario en ./respaldos y registro de disponibilidad
+  mantenimiento:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    init: true
+    command: ["sh", "/mantenimiento.sh"]
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      RESPALDO_HORAS: "24"
+      TZ: America/Guayaquil
+    volumes:
+      - ./scripts/mantenimiento.sh:/mantenimiento.sh:ro
+      - ./respaldos:/respaldos
+      - almacen:/almacen
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  kong:
+    image: kong:3.9
+    restart: unless-stopped
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000, 0.0.0.0:8443 ssl
+      KONG_ADMIN_LISTEN: "off"
+      KONG_SSL_CERT: /certs/tls.crt
+      KONG_SSL_CERT_KEY: /certs/tls.key
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      # Si un servicio se reinicia con otra dirección, Kong la vuelve a consultar enseguida
+      # Docker tarda 4 s en responder las consultas SRV, que aquí no se usan
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_DNS_ERROR_TTL: "1"
+      KONG_DNS_STALE_TTL: "2"
+      KONG_DNS_VALID_TTL: "5"
+      # El .p12 cabe en este búfer: no se escribe en archivos temporales
+      KONG_NGINX_HTTP_CLIENT_BODY_BUFFER_SIZE: 1m
+    ports:
+      - "80:8000"
+      - "443:8443"
+    volumes:
+      - ./kong/kong.yml:/kong/kong.yml:ro
+      - ./secrets/tls.crt:/certs/tls.crt:ro
+      - ./secrets/tls.key:/certs/tls.key:ro
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 10s
+      retries: 10
+    depends_on: [auth-service, tramites-service, documentos-service, frontend]
+
+volumes:
+  datos:
+  almacen:

@@ -1,0 +1,98 @@
+# Plantilla de Kong (modo declarativo, sin base de datos).
+# scripts/preparar.mjs genera kong.yml insertando la clave pública de los JWT.
+# Para usar otro Kong: cambiar las tres "url" por direcciones accesibles desde ese servidor.
+_format_version: "3.0"
+
+services:
+  - name: auth
+    url: http://auth-service:8080
+    routes:
+      - name: auth-publico
+        paths: [/api/auth]
+        strip_path: false
+        protocols: [https]
+        https_redirect_status_code: 308
+        plugins:
+          - name: rate-limiting
+            config: { minute: 60, policy: local, limit_by: ip }
+          - name: request-size-limiting
+            config: { allowed_payload_size: 1 }
+      - name: cuentas
+        paths: [/api/cuentas]
+        strip_path: false
+        protocols: [https]
+        https_redirect_status_code: 308
+        plugins:
+          - name: jwt
+            config: { key_claim_name: iss, claims_to_verify: [exp] }
+          - name: request-size-limiting
+            config: { allowed_payload_size: 1 }
+
+  - name: tramites
+    url: http://tramites-service:3001
+    read_timeout: 120000
+    routes:
+      - name: tramites
+        paths: [/api/tramites, /api/parametros]
+        strip_path: false
+        protocols: [https]
+        https_redirect_status_code: 308
+        plugins:
+          - name: jwt
+            config: { key_claim_name: iss, claims_to_verify: [exp] }
+          - name: request-size-limiting
+            config: { allowed_payload_size: 1 }
+      # El firmante entra con el enlace de un solo uso, sin sesión
+      - name: firma-por-enlace
+        paths: [/api/firma]
+        strip_path: false
+        protocols: [https]
+        https_redirect_status_code: 308
+        plugins:
+          - name: rate-limiting
+            config: { minute: 120, policy: local, limit_by: ip }
+          - name: request-size-limiting
+            config: { allowed_payload_size: 12 }
+
+  - name: documentos
+    url: http://documentos-service:3002
+    read_timeout: 120000
+    routes:
+      - name: documentos
+        paths: [/api/documentos]
+        strip_path: false
+        protocols: [https]
+        https_redirect_status_code: 308
+        plugins:
+          - name: jwt
+            config: { key_claim_name: iss, claims_to_verify: [exp] }
+          - name: request-size-limiting
+            config: { allowed_payload_size: 60 }
+
+  - name: web
+    url: http://frontend:80
+    routes:
+      - name: web
+        paths: [/]
+        protocols: [https]
+        https_redirect_status_code: 308
+
+plugins:
+  - name: correlation-id
+    config: { header_name: X-Request-Id, generator: uuid, echo_downstream: true }
+  - name: response-transformer
+    config:
+      add:
+        headers:
+          - "X-Content-Type-Options:nosniff"
+          - "Referrer-Policy:no-referrer"
+          - "Strict-Transport-Security:max-age=86400"
+
+consumers:
+  - username: usuarios-integrasign
+    jwt_secrets:
+      - key: integrasign-auth
+        algorithm: RS256
+        secret: no-se-usa-con-rs256
+        rsa_public_key: |
+__CLAVE_PUBLICA__
