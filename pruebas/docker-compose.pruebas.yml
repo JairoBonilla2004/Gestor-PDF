@@ -1,7 +1,8 @@
 # Copia aislada para las pruebas: otros puertos, otra base de datos y correo siempre en Mailpit.
 services:
   mailpit:
-    ports: !override ["127.0.0.1:8026:8025"]
+    profiles: !reset []
+    ports: !override ["127.0.0.1:8027:8025"]
   auth-service:
     environment: &correo { SMTP_HOST: mailpit, SMTP_PORT: "1025", SMTP_USER: "", SMTP_PASS: "", SMTP_FROM: "IntegraSign <no-responder@integrasign.local>" }
   tramites-service:

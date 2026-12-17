@@ -26,13 +26,7 @@ public class CertificadoServicio {
     try {
       X509Certificate cert = (X509Certificate) CertificateFactory.getInstance("X.509")
           .generateCertificate(new ByteArrayInputStream(Base64.getDecoder().decode(certificado)));
-      try {
-        cert.checkValidity();
-      } catch (CertificateExpiredException e) {
-        throw error("CERTIFICADO_VENCIDO", "Su certificado venció el " + FECHA.format(cert.getNotAfter().toInstant()) + ". Use un certificado vigente.");
-      } catch (CertificateNotYetValidException e) {
-        throw error("CERTIFICADO_NO_VIGENTE", "Su certificado será válido desde el " + FECHA.format(cert.getNotBefore().toInstant()) + ". Use un certificado vigente.");
-      }
+      comprobarVigencia(cert);
       Signature s = Signature.getInstance("SHA256withRSA");
       s.initVerify(cert.getPublicKey());
       s.update(desafio);
@@ -40,6 +34,15 @@ public class CertificadoServicio {
       return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(cert.getEncoded()));
     } catch (GeneralSecurityException | IllegalArgumentException e) {
       throw error("CERTIFICADO_INVALIDO", "El certificado no es válido");
+    }
+  }
+  private static void comprobarVigencia(X509Certificate cert) {
+    try {
+      cert.checkValidity();
+    } catch (CertificateExpiredException e) {
+      throw error("CERTIFICADO_VENCIDO", "Su certificado venció el " + FECHA.format(cert.getNotAfter().toInstant()) + ". Use un certificado vigente.");
+    } catch (CertificateNotYetValidException e) {
+      throw error("CERTIFICADO_NO_VIGENTE", "Su certificado será válido desde el " + FECHA.format(cert.getNotBefore().toInstant()) + ". Use un certificado vigente.");
     }
   }
   private static ErrorNegocio error(String codigo, String mensaje) {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hallazgos revisados y descartados. Cada exclusión lleva su motivo; un hallazgo nuevo rompe el pipeline. -->
+<FindBugsFilter>
+  <!-- Las entidades JPA y los registros exponen sus campos a propósito: Hibernate los lee por reflexión -->
+  <Match><Bug pattern="URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD"/>
+    <Or><Class name="ec.integrasign.auth.acceso.Codigo"/><Class name="ec.integrasign.auth.cuenta.Cuenta"/><Class name="ec.integrasign.auth.cuenta.Evento"/></Or></Match>
+  <Match><Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/></Match>
+
+  <!-- API sin cookies: el token viaja en la cabecera Authorization, así que CSRF no aplica (ver SeguridadConfig) -->
+  <Match><Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/><Class name="ec.integrasign.auth.seguridad.SeguridadConfig"/></Match>
+
+  <!-- La ruta de las llaves JWT la fija quien opera el servicio (variable de entorno), no la entrada de un usuario -->
+  <Match><Bug pattern="PATH_TRAVERSAL_IN"/><Class name="ec.integrasign.auth.seguridad.Tokens"/></Match>
+  <!-- Es un bean de Spring: nadie puede extender la clase para aprovechar un constructor fallido -->
+  <Match><Bug pattern="CT_CONSTRUCTOR_THROW"/><Class name="ec.integrasign.auth.seguridad.Tokens"/></Match>
+
+  <!-- El salto de línea del texto del correo es HTML: no cambia cómo se ve -->
+  <Match><Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/><Class name="ec.integrasign.auth.correo.CorreoServicio"/></Match>
+</FindBugsFilter>

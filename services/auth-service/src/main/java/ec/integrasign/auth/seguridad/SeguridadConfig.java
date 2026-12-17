@@ -19,6 +19,9 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SeguridadConfig {
+  private static final String USUARIO = "USUARIO";
+  private static final String ADMIN = "ADMIN";
+
   @Bean PasswordEncoder claves() { return new BCryptPasswordEncoder(12); }
   @Bean JwtDecoder lectorSesion(Tokens tokens) { return tokens.lector(Tokens.EMISOR); }
 
@@ -28,14 +31,14 @@ public class SeguridadConfig {
     conversor.setJwtGrantedAuthoritiesConverter(jwt -> List.of(new SimpleGrantedAuthority("ROLE_" + jwt.getClaimAsString("rol"))));
     return http
         // API sin cookies: el token va en una cabecera, por eso no aplica CSRF
-        .csrf(c -> c.disable())
+        .csrf(c -> c.disable()) // NOSONAR: sin cookies ni sesión; el token va en Authorization, no hay nada que falsificar
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(a -> a
             .requestMatchers("/api/auth/**", "/error").permitAll()
-            .requestMatchers(HttpMethod.POST, "/api/cuentas/yo/clave").hasAnyRole("USUARIO", "ADMIN", "ADMIN_INICIAL")
-            .requestMatchers("/api/cuentas/yo/correo/**").hasRole("USUARIO")
-            .requestMatchers("/api/cuentas/yo/**").hasAnyRole("USUARIO", "ADMIN")
-            .requestMatchers("/api/cuentas/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.POST, "/api/cuentas/yo/clave").hasAnyRole(USUARIO, ADMIN, "ADMIN_INICIAL")
+            .requestMatchers("/api/cuentas/yo/correo/**").hasRole(USUARIO)
+            .requestMatchers("/api/cuentas/yo/**").hasAnyRole(USUARIO, ADMIN)
+            .requestMatchers("/api/cuentas/**").hasRole(ADMIN)
             .anyRequest().denyAll())
         .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor)))
         .exceptionHandling(e -> e.accessDeniedHandler((req, res, ex) -> {

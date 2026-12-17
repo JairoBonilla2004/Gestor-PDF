@@ -20,16 +20,23 @@ Navegador ──HTTPS──> Kong ──┬─> web
 
 ## Instalación
 
-Requisitos: Docker Desktop abierto, Node.js 20 o superior, y los puertos 80, 443 y 8025 libres.
+Requisito: Docker con Compose v2. No hace falta instalar Node.js ni Java. Puertos por defecto: 80 y 443 (8025 si usa Mailpit) (se cambian en `.env` con `HTTP_PORT`, `HTTPS_PORT` y `MAILPIT_PORT`).
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\iniciar.ps1
+```bash
+docker compose run --rm preparar     # solo la primera vez: crea .env, secretos y certificados
+docker compose up -d --build --wait  # levanta infraestructura y aplicación
 ```
 
-El script genera el archivo `.env`, los secretos y los certificados de prueba, y levanta todo. Luego abra https://localhost y acepte el certificado local.
+Luego abra https://localhost y acepte el certificado local. `preparar` no reemplaza lo que ya existe.
+
+Si su usuario de Linux no es el 1000 (`id -u`), anteponga `env UID=$(id -u) GID=$(id -g)` al primer comando para que los archivos queden a su nombre.
+
+Solo la infraestructura (PostgreSQL, Mailpit y Kong): `docker compose -f compose.infra.yml up -d`
+
+- `compose.infra.yml`: infraestructura. `docker-compose.yml`: la incluye y añade los servicios, el frontend y el mantenimiento.
 
 - **Administrador:** correo `ADMIN_CORREO` y contraseña `ADMIN_CLAVE_INICIAL` del archivo `.env`, con `certificados-prueba/admin.p12` (clave `clave123`). La primera vez se pide cambiar la contraseña.
-- **Correos de prueba:** http://localhost:8025
+- **Correos de prueba (opcional):** con `COMPOSE_PROFILES=mailpit` en `.env` (y `SMTP_HOST=mailpit`, `SMTP_PORT=1025`) arranca Mailpit en http://localhost:8025. Con un SMTP real, como Gmail, no se levanta.
 - **Detener:** `docker compose stop`. Los datos se conservan.
 
 ## Correo real con Gmail
@@ -62,8 +69,10 @@ Cambie `PUBLIC_URL` en `.env` por `https://IP-DE-SU-PC` y ejecute `docker compos
 
 ## Pruebas
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\pruebas\ejecutar.ps1
+```bash
+export COMPOSE_PROJECT_NAME=integrasign-pruebas COMPOSE_FILE=docker-compose.yml:pruebas/docker-compose.pruebas.yml
+npm install --prefix pruebas && docker compose up -d --build --wait && node pruebas/e2e.mjs
+docker compose down -v; unset COMPOSE_PROJECT_NAME COMPOSE_FILE
 ```
 
 Corren en una copia aislada, en el puerto 8443, con correo de prueba. No tocan los datos ni el correo de la instalación normal. El resultado queda en `pruebas/resultados.md`.
@@ -74,16 +83,24 @@ Con esa copia encendida, `node pruebas/restauracion.mjs` respalda y restaura en 
 
 El servicio `mantenimiento` guarda un respaldo en `respaldos/` cada 24 horas y anota cada minuto si el sistema responde. Solo trabaja mientras Docker está encendido, y no borra respaldos antiguos.
 
-```powershell
-.\respaldo.ps1                                # respaldar ahora
-.\respaldo.ps1 -Restaurar AAAAMMDD-HHMMSS     # reemplaza los datos actuales
-.\respaldo.ps1 -Disponibilidad                # porcentaje registrado
+```bash
+docker compose run --rm --no-deps mantenimiento sh /mantenimiento.sh respaldar   # respaldar ahora
+docker compose run --rm --no-deps mantenimiento sh /mantenimiento.sh informe     # disponibilidad registrada
+
+# Restaurar (reemplaza los datos actuales)
+docker compose stop auth-service tramites-service documentos-service
+docker compose run --rm --no-deps mantenimiento sh /mantenimiento.sh restaurar AAAAMMDD-HHMMSS
+docker compose start auth-service tramites-service documentos-service
 ```
 
 Incluye las tres bases y el volumen local de documentos, no los archivos que estén en Supabase. Guarde aparte `.env` y `secrets/`.
 
-## Documentación
+## Calidad y ramas
 
+Las ramas son `desarrollo` → `pruebas` → `master`, y cada paso se hace con un Pull Request. El pipeline del Microservicio 1 (`auth-service`) y sus etapas por rama están en `docs/calidad-ms1.md`.
+
+## Documentación
+- `docs/calidad-ms1.md`: pipeline, pruebas por rama y evidencia.
 - `docs/cumplimiento.md`: estado de cada requisito.
 - `docs/documentacion-tecnica.md`: módulos, estados y registros.
 - `docs/manual-usuario.md`: uso de la plataforma.
