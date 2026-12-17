@@ -1,28 +1,22 @@
 name: integrasign
 
+include:
+  - compose.infra.yml
+
 x-jwt: &jwt-publica
   - ./secrets/jwt-publica.pem:/run/secretos/jwt-publica.pem:ro
 
 services:
-  postgres:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      DB_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - datos:/var/lib/postgresql/data
-      - ./database/01-bases.sh:/docker-entrypoint-initdb.d/01-bases.sh:ro
-    healthcheck:
-      test: ["CMD-SHELL", "psql -U postgres -h 127.0.0.1 -d documentos_db -c 'select 1' >/dev/null"]
-      interval: 5s
-      retries: 20
-
-  mailpit:
-    image: axllent/mailpit:latest
-    restart: unless-stopped
-    ports: ["127.0.0.1:8025:8025"]
+  # Genera .env (si falta), secretos, certificados de prueba y kong/kong.yml:
+  #   docker compose run --rm preparar
+  preparar:
+    profiles: [preparar]
+    image: node:22-bookworm-slim
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app/scripts
+    environment: { HOME: /tmp }
+    volumes: [".:/app"]
+    command: ["sh", "-c", "npm install --silent --no-audit --no-fund && node preparar.mjs"]
 
   auth-service:
     build: ./services/auth-service
@@ -43,6 +37,11 @@ services:
     volumes:
       - ./secrets/jwt-privada.pem:/run/secretos/jwt-privada.pem:ro
       - ./secrets/jwt-publica.pem:/run/secretos/jwt-publica.pem:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/auth/salud"]
+      interval: 5s
+      retries: 30
+      start_period: 20s
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -62,6 +61,10 @@ services:
       SMTP_PASS: ${SMTP_PASS}
       SMTP_FROM: ${SMTP_FROM}
     volumes: *jwt-publica
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/salud').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      retries: 20
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -81,12 +84,20 @@ services:
       - almacen:/almacen
     # Los temporales de las herramientas PDF viven en memoria, nunca en disco
     tmpfs: ["/tmp"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/salud').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      retries: 20
     depends_on:
       postgres: { condition: service_healthy }
 
   frontend:
     build: ./frontend
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      retries: 20
 
   # Respaldo diario en ./respaldos y registro de disponibilidad
   mantenimiento:
@@ -105,39 +116,5 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
-  kong:
-    image: kong:3.9
-    restart: unless-stopped
-    environment:
-      KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
-      KONG_PROXY_LISTEN: 0.0.0.0:8000, 0.0.0.0:8443 ssl
-      KONG_ADMIN_LISTEN: "off"
-      KONG_SSL_CERT: /certs/tls.crt
-      KONG_SSL_CERT_KEY: /certs/tls.key
-      KONG_PROXY_ACCESS_LOG: /dev/stdout
-      KONG_PROXY_ERROR_LOG: /dev/stderr
-      # Si un servicio se reinicia con otra dirección, Kong la vuelve a consultar enseguida
-      # Docker tarda 4 s en responder las consultas SRV, que aquí no se usan
-      KONG_DNS_ORDER: LAST,A,CNAME
-      KONG_DNS_ERROR_TTL: "1"
-      KONG_DNS_STALE_TTL: "2"
-      KONG_DNS_VALID_TTL: "5"
-      # El .p12 cabe en este búfer: no se escribe en archivos temporales
-      KONG_NGINX_HTTP_CLIENT_BODY_BUFFER_SIZE: 1m
-    ports:
-      - "80:8000"
-      - "443:8443"
-    volumes:
-      - ./kong/kong.yml:/kong/kong.yml:ro
-      - ./secrets/tls.crt:/certs/tls.crt:ro
-      - ./secrets/tls.key:/certs/tls.key:ro
-    healthcheck:
-      test: ["CMD", "kong", "health"]
-      interval: 10s
-      retries: 10
-    depends_on: [auth-service, tramites-service, documentos-service, frontend]
-
 volumes:
-  datos:
   almacen:

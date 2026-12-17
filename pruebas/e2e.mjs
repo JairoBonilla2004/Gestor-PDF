@@ -1,5 +1,5 @@
 /* Pruebas de extremo a extremo. Corren en una copia aislada (proyecto integrasign-pruebas, puerto 8443),
-   así que no tocan los datos ni el correo de la instalación normal. Use .\pruebas\ejecutar.ps1 */
+   así que no tocan los datos ni el correo de la instalación normal. Comandos en el README */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -13,7 +13,7 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'; // certificado local autofirmado
 process.removeAllListeners('warning');
 const RAIZ = new URL('..', import.meta.url);
 const env = Object.fromEntries(readFileSync(new URL('.env', RAIZ), 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-const API = 'https://localhost:8443/api/', MAIL = 'http://localhost:8026/api/v1/';
+const API = 'https://localhost:8443/api/', MAIL = 'http://localhost:8027/api/v1/';
 const soloCuentas = process.argv[2] === 'cuentas';
 // El mismo código que usa el navegador para abrir el .p12 y firmar
 const navegador = vm.createContext({ forge, Uint8Array });

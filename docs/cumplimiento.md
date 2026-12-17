@@ -49,7 +49,7 @@ Comparación del sistema con *Grupo2_Taller2_1.pdf*. Fecha: 16/12/2026.
 | RNF-08 Herramientas en 30 s | Cumple | Automática: 20 operaciones; la más lenta tardó 3,1 s |
 | RNF-09 Pantallas en 3 s | Cumple | Automática con 5 usuarios: respuesta más lenta del servidor, 46 ms |
 | RNF-10 20 MB y 5 firmantes | Cumple | Automática: acepta 20 MB exactos, rechaza un byte más y 6 firmantes |
-| RNF-11 Disponibilidad del 95 % | **En medición** | El registro comenzó el 16/12/2026. Consulta: `.\respaldo.ps1 -Disponibilidad` |
+| RNF-11 Disponibilidad del 95 % | **En medición** | El registro comenzó el 16/12/2026. Consulta: `docker compose run --rm --no-deps mantenimiento sh /mantenimiento.sh informe` |
 | RNF-12 Reintentos de correo | Cumple | Automática con el servidor de correo apagado |
 | RNF-13 Bitácora | Cumple | Automática |
 | RNF-14 Usabilidad | **Pendiente** | Requiere 5 personas |
