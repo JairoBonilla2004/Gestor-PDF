@@ -63,7 +63,11 @@ public class CodigoServicio {
     if (c == null || c.usado || c.intentos >= MAX_INTENTOS || c.venceEn.isBefore(Instant.now())) return null;
     boolean igual = MessageDigest.isEqual(resumen(valor).getBytes(StandardCharsets.US_ASCII),
         c.codigoHash.getBytes(StandardCharsets.US_ASCII));
-    if (igual) c.usado = true; else c.intentos++;
+    if (igual) {
+      c.usado = true;
+    } else {
+      c.intentos++;
+    }
     codigos.save(c);
     return igual ? c.correoDestino : null;
   }

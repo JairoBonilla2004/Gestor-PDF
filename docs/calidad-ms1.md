@@ -14,8 +14,10 @@ Nada se sube directo a `pruebas` ni a `master`: se promueve con un Pull Request.
 |---|---|---|
 | 1 | Unitarias | 126 pruebas JUnit 5 + Mockito, sin base de datos: reglas de sesión, bloqueo, códigos, JWT, certificados X.509 y validaciones |
 | 2 | Integración y cobertura | 21 pruebas con el servicio completo y PostgreSQL real (Testcontainers): registro, activación, bloqueo, administrador con `.p12`, permisos por rol. Exige **80 %** de líneas cubiertas |
-| 3 | Análisis estático | SpotBugs + Find Security Bugs. Cero hallazgos sin justificar ([spotbugs-exclude.xml](../services/auth-service/spotbugs-exclude.xml)) |
+| 3 | Análisis estático | **SpotBugs + Find Security Bugs** (errores y vulnerabilidades en el código compilado; excepciones justificadas en [spotbugs-exclude.xml](../services/auth-service/spotbugs-exclude.xml)) y **Checkstyle** (imports sobrantes, bloques vacíos, complejidad y código riesgoso en el fuente; reglas en [checkstyle.xml](../services/auth-service/checkstyle.xml)). Cero hallazgos sin justificar |
 | 4 | SonarCloud | Bugs, vulnerabilidades, hotspots, duplicación, cobertura del código nuevo y Quality Gate. En el plan gratuito analiza `desarrollo` y los Pull Requests |
+
+Las etapas son **estrictamente secuenciales**: `1 Unitarias → 2 Integración y cobertura → 3 Análisis estático → 4 SonarCloud → Evidencia consolidada`. Cada una usa `needs` de la anterior, así que si una falla, las siguientes no se ejecutan (SonarCloud nunca analiza código que no pasó las pruebas). La evidencia consolidada corre siempre, incluso si algo falló.
 
 Las pruebas de extremo a extremo del sistema completo (`pruebas/e2e.mjs`, 26 casos) y la de restauración siguen en el repositorio y se corren a mano (ver el README); todavía no forman parte del pipeline.
 
@@ -23,8 +25,8 @@ Las pruebas de extremo a extremo del sistema completo (`pruebas/e2e.mjs`, 26 cas
 
 Cada ejecución produce, en la pestaña *Actions* de GitHub:
 
-- **Resumen de la ejecución** con tablas de pruebas, cobertura y SpotBugs.
-- **Artefactos descargables:** informes de Surefire y Failsafe (XML), informe de cobertura JaCoCo (HTML) y el informe de SpotBugs.
+- **Resumen de la ejecución** con tablas de pruebas, cobertura, SpotBugs y Checkstyle.
+- **Artefactos descargables:** informes de Surefire y Failsafe (XML), informe de cobertura JaCoCo (HTML) y el informes de SpotBugs y Checkstyle.
 - **Evidencia consolidada** (`ms1-evidencia-resumen`): una tabla con el resultado de cada etapa y el commit analizado.
 
 SonarCloud guarda además su propio historial.
@@ -41,11 +43,13 @@ SonarCloud guarda además su propio historial.
 cd services/auth-service
 mvn test                          # unitarias
 mvn verify                        # + integración (necesita Docker) + exigencia de cobertura
-mvn compile spotbugs:check        # análisis estático
+mvn compile spotbugs:check checkstyle:check   # análisis estático
 SONAR_TOKEN=... SONAR_ORGANIZATION=jairobonilla2004 \
 SONAR_PROJECT_KEY=JairoBonilla2004_Gestor-PDF_auth-service \
   mvn verify spotbugs:check sonar:sonar -Dsonar.branch.name=desarrollo -Dsonar.qualitygate.wait=true
 ```
+
+SpotBugs aún no soporta Java 25: use Java 17 a 21 (`JAVA_HOME=/usr/lib/jvm/java-21-temurin-jdk`).
 
 Con Docker 29 o superior, la integración necesita la API 1.43; el `pom.xml` ya la fija.
 

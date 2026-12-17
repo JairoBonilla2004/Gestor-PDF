@@ -3,7 +3,7 @@ name: MS-1 auth-service · calidad
 # Evidencia de calidad del Microservicio 1 (auth-service):
 #   1. Pruebas unitarias
 #   2. Pruebas de integración (PostgreSQL real) y cobertura
-#   3. Análisis estático (SpotBugs + Find Security Bugs)
+#   3. Análisis estático (SpotBugs + Find Security Bugs y Checkstyle)
 #   4. SonarCloud (calidad, seguridad, cobertura y Quality Gate)
 # Corre igual en las tres ramas del flujo desarrollo -> pruebas -> master (cada paso con un Pull Request).
 # La evidencia queda como artefactos descargables y en el resumen de cada ejecución.
@@ -106,31 +106,42 @@ jobs:
           retention-days: 3
 
   analisis-estatico:
-    name: 3 · Análisis estático (SpotBugs + Find Security Bugs)
+    name: 3 · Análisis estático (SpotBugs, Find Security Bugs y Checkstyle)
+    needs: integracion
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: services/auth-service } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17', cache: maven }
-      - name: SpotBugs (cualquier hallazgo no justificado en spotbugs-exclude.xml rompe el pipeline)
-        run: mvn -B -ntp -DskipTests compile spotbugs:check
+      - name: SpotBugs y Checkstyle (un hallazgo sin justificar rompe el pipeline)
+        # SpotBugs: errores y vulnerabilidades en el bytecode (excepciones en spotbugs-exclude.xml).
+        # Checkstyle: estilo, imports, complejidad y código riesgoso en el fuente (reglas en checkstyle.xml).
+        run: mvn -B -ntp -DskipTests compile spotbugs:check checkstyle:check
       - name: Resumen
         if: always()
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import xml.etree.ElementTree as ET
           try:
-              n=len(ET.parse('target/spotbugsXml.xml').getroot().findall('BugInstance')); print(f"### SpotBugs + Find Security Bugs\n\nHallazgos sin justificar: **{n}**")
+              n=len(ET.parse('target/spotbugsXml.xml').getroot().findall('BugInstance')); print(f"### SpotBugs + Find Security Bugs\n\nHallazgos sin justificar: **{n}**\n")
           except Exception as x: print("Sin informe de SpotBugs:", x)
+          try:
+              v=len(ET.parse('target/checkstyle-result.xml').getroot().findall('.//error')); print(f"### Checkstyle\n\nObservaciones: **{v}**")
+          except Exception as x: print("Sin informe de Checkstyle:", x)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ms1-evidencia-spotbugs, path: 'services/auth-service/target/spotbugs*.xml', retention-days: 30 }
+        with:
+          name: ms1-evidencia-estatico
+          path: |
+            services/auth-service/target/spotbugs*.xml
+            services/auth-service/target/checkstyle-result.xml
+          retention-days: 30
 
   sonarcloud:
     name: 4 · SonarCloud (calidad, seguridad y cobertura)
-    needs: [integracion, analisis-estatico]
+    needs: analisis-estatico
     # El plan gratuito solo analiza la rama principal (desarrollo) y los Pull Requests
     if: ${{ github.event_name == 'pull_request' || github.ref_name == 'desarrollo' }}
     runs-on: ubuntu-latest
@@ -143,7 +154,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: ms1-compilado, path: services/auth-service/target }
       - uses: actions/download-artifact@v4
-        with: { name: ms1-evidencia-spotbugs, path: services/auth-service/target }
+        with: { name: ms1-evidencia-estatico, path: services/auth-service/target }
       - name: Analizar y esperar el Quality Gate
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -192,7 +203,7 @@ jobs:
             echo "|---|---|"
             echo "| 1 · Unitarias | ${{ needs.unitarias.result }} |"
             echo "| 2 · Integración y cobertura | ${{ needs.integracion.result }} |"
-            echo "| 3 · Análisis estático (SpotBugs) | ${{ needs.analisis-estatico.result }} |"
+            echo "| 3 · Análisis estático (SpotBugs y Checkstyle) | ${{ needs.analisis-estatico.result }} |"
             echo "| 4 · SonarCloud | ${{ needs.sonarcloud.result }} |"
             echo
             echo "_skipped = SonarCloud no analiza esta rama directamente; se analiza al abrir el Pull Request._"

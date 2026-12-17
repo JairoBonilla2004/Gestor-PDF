@@ -21,6 +21,7 @@
     <sonar.java.binaries>target/classes</sonar.java.binaries>
     <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco-merged/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     <sonar.java.spotbugs.reportPaths>target/spotbugsXml.xml</sonar.java.spotbugs.reportPaths>
+    <sonar.java.checkstyle.reportPaths>target/checkstyle-result.xml</sonar.java.checkstyle.reportPaths>
     <!-- Cobertura mínima de líneas (0 a 1) sobre unitarias + integración -->
     <cobertura.minima>0.80</cobertura.minima>
   </properties>
@@ -87,6 +88,20 @@
           <failOnError>true</failOnError>
           <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
           <plugins><plugin><groupId>com.h3xstream.findsecbugs</groupId><artifactId>findsecbugs-plugin</artifactId><version>1.14.0</version></plugin></plugins>
+        </configuration>
+      </plugin>
+
+      <!-- Análisis estático del código fuente (estilo y complejidad): mvn checkstyle:check -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-checkstyle-plugin</artifactId><version>3.6.0</version>
+        <dependencies><dependency><groupId>com.puppycrawl.tools</groupId><artifactId>checkstyle</artifactId><version>10.21.4</version></dependency></dependencies>
+        <configuration>
+          <configLocation>checkstyle.xml</configLocation>
+          <sourceDirectories><sourceDirectory>${project.build.sourceDirectory}</sourceDirectory></sourceDirectories>
+          <includeTestSourceDirectory>false</includeTestSourceDirectory>
+          <consoleOutput>true</consoleOutput>
+          <violationSeverity>error</violationSeverity>
+          <failOnViolation>true</failOnViolation>
         </configuration>
       </plugin>
 

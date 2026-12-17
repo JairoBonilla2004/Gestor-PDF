@@ -17,12 +17,13 @@ public final class Peticiones {
     if (c.length() > 254) return false;
     int arroba = c.indexOf('@');
     if (arroba <= 0 || arroba != c.lastIndexOf('@')) return false;
-    for (int i = 0; i < c.length(); i++) {
-      char x = c.charAt(i);
-      if (Character.isWhitespace(x) || x == '<' || x == '>' || x == ',' || x == ';') return false;
-    }
+    if (c.chars().anyMatch(Peticiones::esCaracterProhibidoEnCorreo)) return false;
     String dominio = c.substring(arroba + 1);
     return dominio.contains(".") && !dominio.startsWith(".") && !dominio.endsWith(".") && !dominio.contains("..");
+  }
+
+  private static boolean esCaracterProhibidoEnCorreo(int x) {
+    return Character.isWhitespace(x) || x == '<' || x == '>' || x == ',' || x == ';';
   }
 
   /**

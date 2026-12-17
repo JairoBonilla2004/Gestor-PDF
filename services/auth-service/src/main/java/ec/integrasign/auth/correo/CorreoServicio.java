@@ -49,7 +49,12 @@ public class CorreoServicio {
       } catch (Exception e) {
         log.warn("Fallo al enviar código (intento {} de {}): {}", i, INTENTOS, e.getClass().getSimpleName());
         if (i < INTENTOS) {
-          try { Thread.sleep(2000L * i); } catch (InterruptedException x) { Thread.currentThread().interrupt(); return; }
+          try {
+            Thread.sleep(2000L * i);
+          } catch (InterruptedException x) {
+            Thread.currentThread().interrupt();
+            return;
+          }
         }
       }
     }
