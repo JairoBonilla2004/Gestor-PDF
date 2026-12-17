@@ -9,3 +9,5 @@ respaldos/*
 !respaldos/.gitkeep
 pruebas/respaldos/
 /almacen/
+.sonar/
+.scannerwork/

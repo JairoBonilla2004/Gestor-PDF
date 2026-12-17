@@ -66,6 +66,14 @@ for (const [archivo, [cn, desde, hasta]] of Object.entries(casos)) {
   }
 }
 
+// Si .env se perdió pero el admin.p12 sigue ahí, la huella se recalcula desde él
+if (!huellaAdmin && existsSync(ruta('certificados-prueba/admin.p12'))) {
+  const p12 = forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(readFileSync(ruta('certificados-prueba/admin.p12')).toString('latin1')), CLAVE_P12);
+  const c = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag][0].cert;
+  const md = forge.md.sha256.create(); md.update(der(c).toString('latin1'));
+  huellaAdmin = md.digest().toHex();
+}
+
 // 4. Archivo .env con secretos aleatorios
 let env = existsSync(ruta('.env')) ? readFileSync(ruta('.env'), 'utf8') : readFileSync(ruta('.env.example'), 'utf8');
 for (const v of ['DB_PASSWORD', 'OTP_PEPPER', 'ENLACE_SECRETO', 'CLAVE_INTERNA'])
