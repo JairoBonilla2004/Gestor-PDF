@@ -11,12 +11,12 @@ name: MS-1 auth-service · calidad
 on:
   push:
     branches: [desarrollo, pruebas, master]
-    paths: &rutas
+    paths:
       - 'services/auth-service/**'
       - '.github/workflows/ms1-auth-service.yml'
   pull_request:
+    # Sin filtro de rutas: las ramas protegidas exigen estas etapas en todo Pull Request
     branches: [desarrollo, pruebas, master]
-    paths: *rutas
   workflow_dispatch:
 
 concurrency:
