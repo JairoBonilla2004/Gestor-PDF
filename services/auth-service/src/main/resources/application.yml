@@ -1,0 +1,32 @@
+server:
+  port: 8080
+  forward-headers-strategy: native
+spring:
+  application.name: auth-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  sql.init.mode: always
+  servlet.multipart.enabled: false
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASS:}
+    properties.mail.smtp:
+      starttls.enable: true
+      connectiontimeout: 8000
+      timeout: 8000
+      writetimeout: 8000
+integrasign:
+  correo-remitente: ${SMTP_FROM}
+  otp-pepper: ${OTP_PEPPER}
+  jwt-privada: ${JWT_PRIVADA:/run/secretos/jwt-privada.pem}
+  jwt-publica: ${JWT_PUBLICA:/run/secretos/jwt-publica.pem}
+  admin-correo: ${ADMIN_CORREO}
+  admin-clave-inicial: ${ADMIN_CLAVE_INICIAL}
+  admin-cert-sha256: ${ADMIN_CERT_SHA256}
