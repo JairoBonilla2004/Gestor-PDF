@@ -176,7 +176,9 @@ jobs:
           else
             ARGS=("-Dsonar.branch.name=$RAMA")
           fi
-          mvn -B -ntp sonar:sonar -Dsonar.projectName="Gestor-PDF · ms-1 auth-service" -Dsonar.qualitygate.wait=true "${ARGS[@]}"
+          # Plugin con nombre completo: con el atajo "sonar:sonar" Maven consulta el índice de cada grupo de plugins
+          # en Maven Central y, desde los runners de GitHub, Central responde 429 (demasiadas peticiones)
+          mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar -Dsonar.projectName="Gestor-PDF · ms-1 auth-service" -Dsonar.qualitygate.wait=true "${ARGS[@]}"
       - name: Resumen
         if: always()
         run: |
