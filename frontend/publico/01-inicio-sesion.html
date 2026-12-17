@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side">
+    <div class="brand" id="marca"></div>
+    <div>
+      <h2>Firmas por turnos, sin perder el hilo del trámite</h2>
+      <ul>
+        <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Firma con certificado .p12 o con firma manuscrita digitalizada</li>
+        <li><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aviso por correo solo al firmante que tiene el turno</li>
+        <li><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Prepare el expediente antes de enviarlo a firmar</li>
+      </ul>
+    </div>
+    <div class="foot"></div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Iniciar sesión</h1>
+      <p class="lead">Ingrese con la cuenta que registró en IntegraSign.</p>
+
+      <form id="form-login" autocomplete="off">
+        <div class="field">
+          <label for="correo">Correo electrónico</label>
+          <input class="input" id="correo" type="email" placeholder="nombre@correo.ec" required>
+        </div>
+        <div class="field">
+          <label for="clave">Contraseña</label>
+          <input class="input" id="clave" type="password" required>
+        </div>
+        <div class="alert bad hidden" id="error" role="alert" style="margin-bottom:1rem"></div>
+        <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
+      </form>
+
+      <div class="auth-links">¿Aún no tiene cuenta? <a href="03-registro.html">Registrarse</a></div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/paginas/01.js"></script>
+</body>
+</html>

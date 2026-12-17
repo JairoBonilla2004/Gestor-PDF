@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificación del administrador · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side">
+    <div class="brand" id="marca"></div>
+    <div>
+      <h2>Acceso reforzado para quien administra la plataforma</h2>
+      <ul>
+        <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Segundo factor de autenticación solo para el administrador</li>
+        <li><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>El certificado se usa únicamente para validar la identidad</li>
+      </ul>
+    </div>
+    <div class="foot"></div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <span class="chip-verif" style="margin-bottom:1rem"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Paso 2 de 2</span>
+      <h1>Verificación del administrador</h1>
+      <p class="lead">Detectamos que <strong id="correo-admin"></strong> es una cuenta de administrador. Para continuar, suba su certificado digital.</p>
+
+      <div class="field">
+        <label>Certificado digital (.p12)</label>
+        <label class="dropzone" for="archivo">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          <span><strong>Seleccione su archivo .p12</strong> o arrástrelo aquí</span>
+          <span class="small muted">Formatos admitidos: .p12 y .pfx</span>
+        </label>
+        <input id="archivo" type="file" accept=".p12,.pfx" class="hidden">
+        <div id="archivo-info" class="hidden" style="margin-top:.7rem"></div>
+      </div>
+
+      <div class="field">
+        <label for="clave-cert">Clave del certificado</label>
+        <input class="input" id="clave-cert" type="password" placeholder="Clave de su archivo .p12">
+      </div>
+
+      <div class="alert bad hidden" id="err-cert" role="alert" style="margin-bottom:1.2rem">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span id="err-txt"></span>
+      </div>
+
+      <div class="alert info" style="margin-bottom:1.2rem">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>El certificado se usa dentro de su navegador. El archivo y la clave no se envían a la plataforma ni se guardan.</span>
+      </div>
+
+      <button id="validar" class="btn btn-primary btn-block" type="button">Validar certificado y continuar</button>
+      <div class="auth-links"><a href="01-inicio-sesion.html">Volver al inicio de sesión</a></div>
+
+      <form id="cambio" class="hidden" style="margin-top:1.4rem">
+        <h2>Cambie su contraseña inicial</h2>
+        <p class="muted small">Es obligatorio en el primer ingreso.</p>
+        <div class="field"><label for="actual">Contraseña actual</label><input class="input" id="actual" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="nueva">Nueva contraseña</label><input class="input" id="nueva" type="password" autocomplete="new-password" minlength="8" required><div data-reglas="nueva"></div></div>
+        <button class="btn btn-primary btn-block" type="submit">Guardar y entrar al panel</button>
+      </form>
+      <div id="estado" class="alert ok hidden" style="margin-top:1.2rem">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        <span>Certificado validado. Ingresando al panel…</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/forge.min.js"></script>
+<script src="js/certificado.js"></script>
+<script src="js/paginas/02.js"></script>
+</body>
+</html>

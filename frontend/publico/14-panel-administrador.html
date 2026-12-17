@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de administración · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-rol="admin" data-activo="panel" data-ruta="Administración / Panel">
+<div class="app">
+  <aside class="sidebar" id="menu"></aside>
+  <div class="main">
+    <header class="topbar" id="barra"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>Panel de administración</h1>
+          <p>Supervise las cuentas y los trámites, y ajuste los parámetros del servicio.</p>
+        </div>
+      </div>
+
+      <section class="stats">
+        <div class="stat"><div class="n" id="n-activas">0</div><div class="t">Cuentas activas</div></div>
+        <div class="stat warn"><div class="n" id="n-suspendidas">0</div><div class="t">Cuentas suspendidas</div></div>
+        <div class="stat"><div class="n" id="n-curso">0</div><div class="t">Trámites en curso</div></div>
+        <div class="stat bad"><div class="n" id="n-intervencion">0</div><div class="t">Requieren intervención</div></div>
+      </section>
+
+      <div class="tabs" data-tabs="secciones">
+        <button class="tab active" data-panel="s-cuentas" type="button">Cuentas</button>
+        <button class="tab" data-panel="s-tramites" type="button">Trámites</button>
+        <button class="tab" data-panel="s-parametros" type="button">Parámetros del servicio</button>
+      </div>
+
+      <div id="secciones">
+
+        <section class="panel active" id="s-cuentas">
+          <div class="card">
+            <div class="card-title">
+              <h2>Cuentas de usuarios</h2>
+              <input class="input" style="width:260px" type="search" id="buscar" aria-label="Buscar cuenta" placeholder="Buscar por nombre o correo">
+            </div>
+            <p class="small muted" id="por-estado-cuentas" style="margin-bottom:.8rem"></p>
+            <table class="tabla">
+              <thead><tr><th>Usuario</th><th>Correo</th><th>Estado</th><th>Último ingreso</th><th class="right">Acciones</th></tr></thead>
+              <tbody id="cuentas"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="s-tramites">
+          <div class="card">
+            <div class="card-title">
+              <h2>Trámites de la plataforma</h2>
+              <select class="input" id="filtro" aria-label="Filtrar" style="width:200px"><option value="">Todos</option><option value="INTERVENCION">Requieren intervención</option><option value="BORRADOR">Borradores</option><option value="EN_CURSO">En curso</option><option value="CONCLUIDO">Concluidos</option><option value="RECHAZADO">Rechazados</option><option value="VENCIDO">Vencidos</option><option value="CANCELADO">Cancelados</option></select>
+            </div>
+            <p class="small muted" id="por-estado-tramites" style="margin-bottom:.8rem"></p>
+            <table class="tabla">
+              <thead><tr><th>Documento</th><th>Solicitante</th><th>Estado</th><th>Observación</th></tr></thead>
+              <tbody id="tramites"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="s-parametros">
+          <div class="card" style="max-width:640px">
+            <div class="card-title"><h2>Parámetros del servicio</h2></div>
+            <div class="field">
+              <label for="horas">Vigencia de los enlaces de firma (<span id="unidad">horas</span>)</label>
+              <input class="input" id="horas" type="number" min="1">
+              <label class="check hidden" id="demo"><input type="checkbox" id="en-minutos"> <span>Modo demostración: indicar minutos</span></label>
+              <div class="hint">Pasado este tiempo el enlace caduca y el trámite se registra como vencido.</div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="max-firm">Firmantes por trámite (máximo)</label>
+                <input class="input" id="max-firm" type="number" min="1" max="5">
+              </div>
+              <div class="field">
+                <label for="max-mb">Tamaño máximo del PDF (MB)</label>
+                <input class="input" id="max-mb" type="number" min="1" max="20">
+              </div>
+            </div>
+            <div class="row" style="justify-content:flex-end">
+              <button class="btn btn-primary" type="button" id="guardar">Guardar cambios</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="modal-corregir"><form class="modal" id="corregir"><h2>Corregir cuenta</h2>
+  <div class="grid-2"><div class="field"><label for="c-nombres">Nombres</label><input class="input" id="c-nombres" required></div><div class="field"><label for="c-apellidos">Apellidos</label><input class="input" id="c-apellidos" required></div></div>
+  <div class="field"><label for="c-cedula">Cédula</label><input class="input" id="c-cedula" maxlength="10" required></div><div class="field"><label for="c-correo">Correo</label><input class="input" id="c-correo" type="email" required></div>
+  <div class="acciones"><button class="btn btn-ghost" type="button" data-cerrar="modal-corregir">Cancelar</button><button class="btn btn-primary" type="submit">Guardar</button></div></form></div>
+<script src="js/app.js"></script>
+<script src="js/paginas/14.js"></script>
+</body>
+</html>

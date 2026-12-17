@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi cuenta · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-rol="solicitante" data-activo="cuenta" data-ruta="Cuenta / Mi cuenta">
+<div class="app">
+  <aside class="sidebar" id="menu"></aside>
+  <div class="main">
+    <header class="topbar" id="barra"></header>
+    <main class="content">
+      <div class="page-head"><div><h1>Mi cuenta</h1><p>Actualice su correo o su contraseña.</p></div></div>
+      <div class="alert bad hidden" id="error" role="alert" style="margin-bottom:1rem"></div>
+      <div class="grid-2">
+        <section class="card"><h2>Correo electrónico</h2>
+          <p class="small muted">El cambio se aplica cuando escribe el código que enviaremos a la nueva dirección.</p>
+          <form id="f-correo"><div class="field"><label for="nuevo">Nuevo correo</label><input class="input" id="nuevo" type="email" required></div><button class="btn btn-primary" type="submit">Enviar código</button></form>
+          <form id="f-codigo" class="hidden" style="margin-top:1rem"><div class="field"><label for="codigo">Código de 6 dígitos</label><input class="input" id="codigo" inputmode="numeric" maxlength="6" required></div><button class="btn btn-primary" type="submit">Confirmar correo</button></form>
+        </section>
+        <section class="card"><h2>Contraseña</h2>
+          <form id="f-clave"><div class="field"><label for="actual">Contraseña actual</label><input class="input" id="actual" type="password" autocomplete="current-password" required></div><div class="field"><label for="nueva">Nueva contraseña</label><input class="input" id="nueva" type="password" autocomplete="new-password" minlength="8" required><div data-reglas="nueva"></div></div><button class="btn btn-primary" type="submit">Cambiar contraseña</button></form>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/app.js"></script>
+<script src="js/paginas/15.js"></script>
+</body>
+</html>
