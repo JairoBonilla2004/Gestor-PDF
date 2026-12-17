@@ -142,6 +142,7 @@ jobs:
   sonarcloud:
     name: 4 · SonarCloud (calidad, seguridad y cobertura)
     needs: analisis-estatico
+    timeout-minutes: 10
     # El plan gratuito solo analiza la rama principal (desarrollo) y los Pull Requests
     if: ${{ github.event_name == 'pull_request' || github.ref_name == 'desarrollo' }}
     runs-on: ubuntu-latest
