@@ -28,7 +28,7 @@ public class Tokens {
   /** Sin actividad durante este tiempo la sesión expira; la web la renueva mientras se usa. */
   static final Duration SESION = Duration.ofMinutes(20);
 
-  private final JwtEncoder emisor;
+  private final JwtEncoder codificador;
   private final RSAPublicKey publica;
   private final JwtDecoder lectorPrevio;
 
@@ -36,7 +36,7 @@ public class Tokens {
     try (var priv = new FileInputStream(ajustes.jwtPrivada()); var pub = new FileInputStream(ajustes.jwtPublica())) {
       RSAPrivateKey privada = RsaKeyConverters.pkcs8().convert(priv);
       publica = RsaKeyConverters.x509().convert(pub);
-      emisor = new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(new RSAKey.Builder(publica).privateKey(privada).build())));
+      codificador = new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(new RSAKey.Builder(publica).privateKey(privada).build())));
     }
     lectorPrevio = lector(EMISOR_PREVIO);
   }
@@ -61,6 +61,6 @@ public class Tokens {
     var claims = JwtClaimsSet.builder().issuer(iss).subject(c.id.toString()).id(UUID.randomUUID().toString())
         .issuedAt(ahora).expiresAt(ahora.plus(duracion))
         .claim("rol", rol).claim("nombre", c.nombreCompleto()).claim("correo", c.correo).build();
-    return emisor.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(), claims)).getTokenValue();
+    return codificador.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(), claims)).getTokenValue();
   }
 }
