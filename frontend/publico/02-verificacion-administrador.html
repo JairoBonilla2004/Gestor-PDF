@@ -58,8 +58,12 @@
       <form id="cambio" class="hidden" style="margin-top:1.4rem">
         <h2>Cambie su contraseña inicial</h2>
         <p class="muted small">Es obligatorio en el primer ingreso.</p>
-        <div class="field"><label for="actual">Contraseña actual</label><input class="input" id="actual" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="actual">Contraseña actual</label><input class="input" id="actual" type="password" autocomplete="off" required></div>
         <div class="field"><label for="nueva">Nueva contraseña</label><input class="input" id="nueva" type="password" autocomplete="new-password" minlength="8" required><div data-reglas="nueva"></div></div>
+        <div class="alert bad hidden" id="err-clave" role="alert" style="margin-bottom:1.2rem">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <span id="err-clave-txt"></span>
+        </div>
         <button class="btn btn-primary btn-block" type="submit">Guardar y entrar al panel</button>
       </form>
       <div id="estado" class="alert ok hidden" style="margin-top:1.2rem">
