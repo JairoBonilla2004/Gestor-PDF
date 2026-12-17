@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Firmar documento · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="simple-top">
+  <span id="marca"></span>
+  <span class="link-info"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="vence">Enlace temporal</span></span>
+</header>
+
+<main class="content" style="margin:0 auto">
+  <div class="page-head">
+    <div>
+      <h1>Firmar documento</h1>
+      <p><span id="nombre"></span> · todos los firmantes de este trámite firman con el mismo tipo de firma.</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <section class="card">
+      <div class="row" style="margin-bottom:1.2rem">
+        <span class="small muted">Tipo de firma definido para este trámite:</span>
+        <span class="badge curso" id="tipo-badge"></span>
+      </div>
+
+      <div id="metodos">
+        <div class="panel" id="m-p12">
+          <div class="field">
+            <label>Archivo del certificado</label>
+            <label class="dropzone" for="p12">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+              <span><strong>Seleccione su archivo .p12</strong> o arrástrelo aquí</span>
+            </label>
+            <input id="p12" type="file" accept=".p12,.pfx" class="hidden">
+            <div id="p12-info" class="hidden" style="margin-top:.7rem"></div>
+          </div>
+          <div class="field">
+            <label for="clave">Clave del certificado</label>
+            <input class="input" id="clave" type="password" autocomplete="off" placeholder="Clave de su archivo .p12">
+          </div>
+          <div class="alert info"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>El certificado se usa dentro de su navegador. El archivo y la clave no se envían a la plataforma ni se guardan.</span></div>
+          <div class="alert warn" style="margin-top:.8rem"><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Antes de firmar se comprueba que su certificado esté dentro de su fecha de validez. La plataforma no verifica si fue revocado; puede comprobarlo en un validador oficial como FirmaEC.</span></div>
+          <label class="check" style="margin-top:.9rem"><input type="checkbox" id="declara"> <span>Declaro que mi certificado no ha sido revocado.</span></label>
+          <div class="alert bad hidden" id="err-cert" role="alert" style="margin-top:.8rem"><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="err-cert-txt"></span></div>
+        </div>
+
+        <div class="panel" id="m-man">
+          <div class="field">
+            <label>Foto de su firma</label>
+            <label class="dropzone" for="foto">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+              <span><strong>Suba una foto de su firma</strong> hecha en papel blanco</span>
+              <span class="small muted">JPG o PNG · buena luz y sin sombras</span>
+            </label>
+            <input id="foto" type="file" accept="image/jpeg,image/png" class="hidden">
+          </div>
+          <div class="compara hidden" id="compara"><figure><div class="foto"><img id="img-foto" alt="Foto original" style="max-width:100%;max-height:150px"></div><figcaption>Foto original</figcaption></figure><figure><div class="foto limpia"><img id="img-limpia" alt="Firma limpia" style="max-width:100%;max-height:150px"></div><figcaption>Firma limpia (fondo transparente)</figcaption></figure></div>
+          <div class="hint" style="margin-top:.7rem">Esta es la firma que se colocará en el documento.</div>
+          <div class="alert info" style="margin-top:.8rem"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>La firma manuscrita es una imagen de su firma y no garantiza la autenticidad como una firma electrónica.</span></div>
+        </div>
+      </div>
+
+      <label class="check" style="margin:1.3rem 0">
+        <input type="checkbox" id="acepta"> <span>Confirmo que revisé el documento y acepto firmarlo.</span>
+      </label>
+      <div class="alert bad hidden" id="error" role="alert" style="margin-bottom:1rem"></div>
+      <div class="row" style="justify-content:flex-end">
+        <a class="btn btn-ghost" id="volver" href="11-revisar-documento.html">Volver</a>
+        <button class="btn btn-primary" type="button" id="firmar" disabled aria-describedby="falta">Firmar documento</button>
+      </div>
+        <div class="hint" id="falta" style="text-align:right" aria-live="polite"></div>
+    </section>
+
+    <section class="visor"><div class="visor-bar"><strong>Vista previa</strong><span class="visor-paginas" id="paginas"></span></div><div id="pdf"></div></section>
+  </div>
+</main>
+
+<div class="overlay" id="listo">
+  <div class="modal" style="text-align:center">
+    <div class="mensaje" style="padding:0"><div class="gran" style="background:var(--ok-bg);color:var(--ok)"><svg class="ico" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div></div>
+    <h2>Documento firmado</h2>
+    <p class="muted"><span id="final"></span></p>
+    <div class="acciones" style="justify-content:center"><a class="btn btn-primary" href="01-inicio-sesion.html">Entendido</a></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/forge.min.js"></script>
+<script src="js/certificado.js"></script>
+<script src="js/paginas/12.js"></script>
+</body>
+</html>

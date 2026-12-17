@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisar documento · IntegraSign</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="simple-top">
+  <span id="marca"></span>
+  <span class="link-info"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="vence">Enlace temporal</span></span>
+</header>
+
+<main class="content" style="margin:0 auto">
+  <div class="page-head">
+    <div>
+      <h1>Revisar documento</h1>
+      <p>Lea el documento completo y decida si acepta firmarlo.</p>
+    </div>
+    <span class="badge curso" id="turno" style="font-size:.9rem;padding:.3rem .9rem"></span>
+  </div>
+
+  <div class="cols">
+    <section class="visor"><div class="visor-bar"><strong id="nombre"></strong><span class="visor-paginas" id="paginas"></span></div><div id="pdf"><p class="muted" style="padding:1rem">Cargando documento…</p></div></section>
+
+    <aside>
+      <section class="card">
+        <h3 style="margin-bottom:.8rem">Datos del trámite</h3>
+        <div class="mail-resumen" style="margin:0" id="datos"></div>
+      </section>
+
+      <section class="card">
+        <h3 style="margin-bottom:.8rem">Orden de firmas</h3>
+        <ol class="timeline" id="orden"></ol>
+      </section>
+
+      <section class="card">
+        <div class="stack">
+          <a class="btn btn-primary btn-block" id="aceptar" href="12-firmar-documento.html">Aceptar y continuar a la firma</a>
+          <button class="btn btn-danger btn-block" type="button" data-abrir="modal-rechazo">Rechazar la firma</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="overlay" id="modal-rechazo">
+  <div class="modal">
+    <h2>Rechazar la firma</h2>
+    <p class="muted">El trámite se detendrá y se avisará a <span id="solicitante"></span> con el motivo que escriba.</p>
+    <div class="field" style="margin-top:1rem">
+      <label for="motivo">Motivo del rechazo</label>
+      <textarea class="input" id="motivo" maxlength="500" placeholder="Explique por qué no firma"></textarea>
+    </div>
+    <div class="acciones">
+      <button class="btn btn-ghost" type="button" data-cerrar="modal-rechazo">Cancelar</button>
+      <button class="btn btn-danger" type="button" id="confirmar-rechazo">Confirmar rechazo</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/paginas/11.js"></script>
+</body>
+</html>
