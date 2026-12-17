@@ -1,0 +1,201 @@
+name: MS-1 auth-service · calidad
+
+# Evidencia de calidad del Microservicio 1 (auth-service):
+#   1. Pruebas unitarias
+#   2. Pruebas de integración (PostgreSQL real) y cobertura
+#   3. Análisis estático (SpotBugs + Find Security Bugs)
+#   4. SonarCloud (calidad, seguridad, cobertura y Quality Gate)
+# Corre igual en las tres ramas del flujo desarrollo -> pruebas -> master (cada paso con un Pull Request).
+# La evidencia queda como artefactos descargables y en el resumen de cada ejecución.
+
+on:
+  push:
+    branches: [desarrollo, pruebas, master]
+    paths: &rutas
+      - 'services/auth-service/**'
+      - '.github/workflows/ms1-auth-service.yml'
+  pull_request:
+    branches: [desarrollo, pruebas, master]
+    paths: *rutas
+  workflow_dispatch:
+
+concurrency:
+  group: ms1-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SONAR_ORGANIZATION: jairobonilla2004
+  SONAR_PROJECT_KEY: JairoBonilla2004_Gestor-PDF_auth-service
+
+jobs:
+  unitarias:
+    name: 1 · Pruebas unitarias
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/auth-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - name: Compilar y ejecutar las unitarias (JUnit 5 + Mockito)
+        run: mvn -B -ntp test
+      - name: Resumen
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=s=0
+          for p in glob.glob('target/surefire-reports/TEST-*.xml'):
+              r=ET.parse(p).getroot(); t+=int(r.get('tests'));f+=int(r.get('failures'));e+=int(r.get('errors'));s+=int(r.get('skipped'))
+          print(f"### Pruebas unitarias\n\n| Total | Fallan | Con error | Omitidas |\n|---|---|---|---|\n| {t} | {f} | {e} | {s} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ms1-evidencia-unitarias, path: 'services/auth-service/target/surefire-reports', retention-days: 30 }
+
+  integracion:
+    name: 2 · Integración (PostgreSQL real) y cobertura
+    needs: unitarias
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/auth-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - name: Unitarias + integración (Testcontainers) + exigencia de cobertura
+        # Falla si la cobertura de líneas baja de cobertura.minima (pom.xml)
+        run: mvn -B -ntp verify
+      - name: Resumen
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=0
+          for p in glob.glob('target/failsafe-reports/TEST-*.xml'):
+              r=ET.parse(p).getroot(); t+=int(r.get('tests'));f+=int(r.get('failures'));e+=int(r.get('errors'))
+          print(f"### Pruebas de integración\n\n| Total | Fallan | Con error |\n|---|---|---|\n| {t} | {f} | {e} |\n")
+          try:
+              r=ET.parse('target/site/jacoco-merged/jacoco.xml').getroot()
+              print("### Cobertura (unitarias + integración)\n\n| Medida | Cubierto |\n|---|---|")
+              for c in r.findall('counter'):
+                  if c.get('type') in ('LINE','BRANCH','METHOD'):
+                      m,v=int(c.get('missed')),int(c.get('covered')); print(f"| {c.get('type')} | {v*100/(m+v):.1f} % ({v}/{m+v}) |")
+          except Exception as x: print("Sin informe de cobertura:", x)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ms1-evidencia-integracion
+          path: |
+            services/auth-service/target/failsafe-reports
+            services/auth-service/target/site/jacoco-merged
+          retention-days: 30
+      - name: Compilado para SonarCloud
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ms1-compilado
+          path: |
+            services/auth-service/target/classes
+            services/auth-service/target/test-classes
+            services/auth-service/target/site/jacoco-merged/jacoco.xml
+            services/auth-service/target/surefire-reports
+            services/auth-service/target/failsafe-reports
+          retention-days: 3
+
+  analisis-estatico:
+    name: 3 · Análisis estático (SpotBugs + Find Security Bugs)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/auth-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - name: SpotBugs (cualquier hallazgo no justificado en spotbugs-exclude.xml rompe el pipeline)
+        run: mvn -B -ntp -DskipTests compile spotbugs:check
+      - name: Resumen
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          try:
+              n=len(ET.parse('target/spotbugsXml.xml').getroot().findall('BugInstance')); print(f"### SpotBugs + Find Security Bugs\n\nHallazgos sin justificar: **{n}**")
+          except Exception as x: print("Sin informe de SpotBugs:", x)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ms1-evidencia-spotbugs, path: 'services/auth-service/target/spotbugs*.xml', retention-days: 30 }
+
+  sonarcloud:
+    name: 4 · SonarCloud (calidad, seguridad y cobertura)
+    needs: [integracion, analisis-estatico]
+    # El plan gratuito solo analiza la rama principal (desarrollo) y los Pull Requests
+    if: ${{ github.event_name == 'pull_request' || github.ref_name == 'desarrollo' }}
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/auth-service } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }  # SonarCloud necesita el historial para saber qué es código nuevo
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - uses: actions/download-artifact@v4
+        with: { name: ms1-compilado, path: services/auth-service/target }
+      - uses: actions/download-artifact@v4
+        with: { name: ms1-evidencia-spotbugs, path: services/auth-service/target }
+      - name: Analizar y esperar el Quality Gate
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          ES_PR_DE_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          # Los nombres de rama los controla quien abre el PR: nunca se escriben directo en el script
+          EVENTO: ${{ github.event_name }}
+          PR_NUMERO: ${{ github.event.number }}
+          RAMA_ORIGEN: ${{ github.head_ref }}
+          RAMA_DESTINO: ${{ github.base_ref }}
+          RAMA: ${{ github.ref_name }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            if [ "$ES_PR_DE_FORK" = "true" ]; then echo "::warning::PR de un fork: GitHub no entrega secretos, se omite SonarCloud"; exit 0; fi
+            echo "::error::Falta el secreto SONAR_TOKEN (Settings > Secrets and variables > Actions)"; exit 1
+          fi
+          if [ "$EVENTO" = "pull_request" ]; then
+            ARGS=("-Dsonar.pullrequest.key=$PR_NUMERO" "-Dsonar.pullrequest.branch=$RAMA_ORIGEN" "-Dsonar.pullrequest.base=$RAMA_DESTINO")
+          else
+            ARGS=("-Dsonar.branch.name=$RAMA")
+          fi
+          mvn -B -ntp sonar:sonar -Dsonar.projectName="Gestor-PDF · ms-1 auth-service" -Dsonar.qualitygate.wait=true "${ARGS[@]}"
+      - name: Resumen
+        if: always()
+        run: |
+          printf '### SonarCloud\n\nProyecto: https://sonarcloud.io/project/overview?id=%s\n' "$SONAR_PROJECT_KEY" >> "$GITHUB_STEP_SUMMARY"
+
+  evidencia:
+    name: Evidencia consolidada de la ejecución
+    if: always()
+    needs: [unitarias, integracion, analisis-estatico, sonarcloud]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tabla de resultados por etapa
+        env:
+          COMMIT: ${{ github.sha }}
+          EVENTO: ${{ github.event_name }}
+          DESTINO: ${{ github.base_ref || github.ref_name }}
+        run: |
+          {
+            echo "# Evidencia de calidad · MS-1 auth-service"
+            echo
+            echo "- Commit: \`$COMMIT\`"
+            echo "- Rama de destino: \`$DESTINO\` (evento: $EVENTO)"
+            echo
+            echo "| Etapa | Resultado |"
+            echo "|---|---|"
+            echo "| 1 · Unitarias | ${{ needs.unitarias.result }} |"
+            echo "| 2 · Integración y cobertura | ${{ needs.integracion.result }} |"
+            echo "| 3 · Análisis estático (SpotBugs) | ${{ needs.analisis-estatico.result }} |"
+            echo "| 4 · SonarCloud | ${{ needs.sonarcloud.result }} |"
+            echo
+            echo "_skipped = SonarCloud no analiza esta rama directamente; se analiza al abrir el Pull Request._"
+          } | tee evidencia.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: ms1-evidencia-resumen, path: evidencia.md, retention-days: 90 }
